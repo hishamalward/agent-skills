@@ -20,6 +20,14 @@ A finding goes into the report only if all of these are true.
    current code. If the toil is already fixed, list it under "already fixed", with no proposal.
 6. **A cause, not only a count.** Say why the pattern repeats: no tool exists, a rule exists and did
    not hold, the first answer was too shallow, the fact is not written anywhere.
+7. **For a rule that did not hold, measure why.** Before you propose a fix, check in the sessions
+   where it failed: was the text of the rule in the session (was its skill loaded, is its file one
+   that the agent reads), did the failure come late in a long session (count the compactions),
+   and could the agent see the problem at all (a writer cannot see which of its own words the
+   reader does not know). Report these numbers. More instruction text is not a fix for text that
+   did not hold. Propose a mechanism: a gate, a script, a hook, or a test by a reader that does
+   not have the context. If the mechanism belongs to a skill that exists, propose it as a change
+   to that skill, not as a new skill.
 
 Do not count as user prompts: text from a context summary, command output, pasted documents, tool
 results, and text that a skill or a hook put into the conversation.

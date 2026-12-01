@@ -8,13 +8,16 @@ reads that format. No skill here depends on one provider.
 | Skill | What it does |
 |---|---|
 | [agent-upskill](skills/agent-upskill/SKILL.md) | A monthly improvement cycle. It reads the agent's own session history and the Git history, proposes improvements (a skill, a script, a gate, a rule or a habit), and builds one only after you approve it. |
+| [review-page](skills/review-page/SKILL.md) | Plans, reviews and progress as visually designed HTML pages with mockups. |
+| [debugging](skills/debugging/SKILL.md) | For any bug: root cause first, a failing check first, one change at a time. |
 
 ## Install
 
 This repository is the source of truth. Install from it, and change skills here first.
 
 ```bash
-npx skills add hishamalward/agent-skills --global --skill agent-upskill
+npx skills add hishamalward/agent-skills --global                         # all skills
+npx skills add hishamalward/agent-skills --global --skill agent-upskill   # one skill
 npx skills update --global        # later, to get changes
 ```
 

@@ -18,9 +18,11 @@ and to the point. `<skill>` below means the folder that holds this file.
    images and the real text.
 4. **Start from the real thing.** A mockup comes from the real render, a screenshot of the screen
    now, or a base that the user gave. If you can only draw it, the caption says "sketch".
-5. **One page, the state now.** Update the page in place. After each decision or new fact, write
-   the page again as one argument and remove what is no longer true. It is not a log. Do not make
-   a new page for each answer.
+5. **One page, the state now.** Update the page in place. Keep the context and main explanation
+   visible when the page opens. A reader arriving after a revision should understand the
+   question and answer without the chat. After each decision or new fact, write the page again
+   as one argument and remove what is no longer true. It is not a log. Do not make a new page
+   for each answer.
 6. **Plain words, short.** No labels from your own work ("Phase 1", "revision 4", "B2") unless the
    page explains them. One idea in a sentence. Cut each sentence that the reader does not need.
 7. **Decisions as numbered choices.** Each open point has a number, one line of context, its
@@ -43,12 +45,17 @@ and to the point. `<skill>` below means the folder that holds this file.
 | A text that the user will send or copy | A message block with a copy button | `.msg` |
 
 Use a visual where it explains better than text, and keep it clean: one message for each visual,
-real labels, no decoration. A table is good when it compares or summarizes. A long section of
-text with no visual is the usual cause of a page that the reader sends back.
+real labels, no decoration. A table is good when it compares or summarizes. For a process, show
+the actual steps and mark where the important event happens. For a measured finding, put the
+value and its unit beside the step or result it describes. When comparing versions, align the
+same steps, fields or screen states. For wording changes, show the exact current and proposed
+text and highlight the edits. A long section of text with no visual is the usual cause of a page
+that the reader sends back.
 
 ## Steps
 
-1. Find out what the reader must know and decide. Write the claim first.
+1. Deliver one HTML review page. Open by answering the reader’s main question in plain words. Show
+   the visual that explains the answer best. Present choices when there is a decision to make.
 2. Copy [assets/page.html](assets/page.html). Keep its style block and the script at its end.
    Use the parts that fit the content, in an order and a layout of your choice, and delete the
    rest. If the subject has its own colors and fonts, change the tokens to them. The comments in
@@ -60,7 +67,9 @@ text with no visual is the usual cause of a page that the reader sends back.
    ```
 
 4. Look at the page as a picture, at desktop width and at phone width, if you have a tool for it.
-   Correct what is cut, crowded or empty.
+   Correct what is cut, crowded or empty. Read the copy at its intended size. Check image crops,
+   spacing, alignment and boundaries between elements. When the reader approves a design and
+   asks for polish, preserve its content and composition while tightening those details.
 5. **Blind read, before the user sees the page.** You know the subject, so you cannot see which
    words and which steps a new reader does not have. If you can start a second agent or a new
    session that has no memory of this work, give it only the page as a reader sees it (the

@@ -20,7 +20,8 @@ holds this file.
    idea.
 3. **If a source needs a permission that you do not have, ask one time, at the start.** Name the
    source and what it will prove. Continue with the other sources while you wait. Do not give
-   guesses in place of the source.
+   guesses in place of the source. If there is nobody to ask, say in the report which source you
+   could not read.
 4. **See the failure.** Reproduce it, or find the exact event in the data. If you cannot, say so.
 5. **Find the root.** Write the cause line: "X causes Y because Z". Then ask "why is that
    possible?" until you are at the place where the bad state starts. A fix at the place where the
@@ -30,10 +31,15 @@ holds this file.
 7. **Measure the numbers.** Run the query or the test. A number that you did not measure is an
    estimate: label it, and say how to measure it.
 
+A step that does not fit the question (for example, nothing can be reproduced in a read of a
+log) is left out. Say which steps you left out, in the "not checked" part of the report.
+
 ## Claims
 
 - Each claim has one label. **Verified**, with its source: the query, the log line, the commit,
-  the test. Or **not verified**, with the test that will prove it.
+  the test. Or **not verified**, with the test that will prove it. An **estimate** and an
+  **assumption** are labels also: use them for a number that you did not measure and for a
+  thing that you took as given.
 - "Might", "probably", "likely" and "should" show that a claim is not verified. Test it, or label
   it. Do not give it as a finding.
 - If the main cause is not verified, the investigation is not finished. Say what stops you.
@@ -62,7 +68,9 @@ your conclusion, and say in the report what the reviewer changed.
 ## The report
 
 Order: the answer; the cause line; the evidence; the scope; the fixes with their effects; the
-decisions for the user; what you did not check. Follow the user's rules for how a report looks.
+decisions for the user; what you did not check. Follow the user's rules for how a report looks;
+if there are none, a plain text file is sufficient. The check script reads the words only: it
+finds guesses with no label, and it cannot tell if a "verified" claim is true.
 Then check it, and correct what it lists:
 
 ```bash

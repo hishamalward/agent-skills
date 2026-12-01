@@ -63,7 +63,8 @@ text with no visual is the usual cause of a page that the reader sends back.
    Correct what is cut, crowded or empty.
 5. **Blind read, before the user sees the page.** You know the subject, so you cannot see which
    words and which steps a new reader does not have. If you can start a second agent or a new
-   session that has no memory of this work, give it only the page and ask:
+   session that has no memory of this work, give it only the page as a reader sees it (the
+   rendered page or its text, not its code) and say who the reader is. Ask:
    - What is the result, in one sentence?
    - What must the reader decide, and what are the choices?
    - Which words, names or numbers can you not explain from the page alone?

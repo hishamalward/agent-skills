@@ -51,7 +51,8 @@ a `scripts/` folder of its own.
    - sessions that started in this folder but are not about the project (personal tasks, study).
      Say in the report how many lines you left out and why.
 
-   Look for:
+   A complaint is not necessary for a finding. Most toil is silent: the user and the agent do
+   the same work again and nobody says so. Look for:
    - **repeat requests**: the same ask in two or more sessions (ship, clean up, status, "does this
      need X?");
    - **corrections**: the user says the answer was wrong, a guess, too large, or only part of the
@@ -69,13 +70,21 @@ a `scripts/` folder of its own.
    example how often one command ran with a force flag, or how often a branch was deleted by
    hand). Such counts often show the cause of a repeat request.
 
+   Then look for **silent patterns** in what the agent did, with no prompt behind them. Use the
+   `commands` and `tools` lists in `stats.json` and your raw session files:
+   - the same sequence of commands in many sessions (a manual wait, a lookup, a setup);
+   - the same facts found again in each session (where a thing is, how to get access);
+   - retries, forced flags and workarounds for a tool that refuses;
+   - a skill or a script that exists and that no session used.
+
 4. Run the Git pass from the repository root:
 
    ```bash
    python3 <skill>/scripts/git_pass.py --days 70 --recent 35 --prs
    ```
 
-   Leave out `--prs` if the GitHub CLI is not available. Every line it prints is a lead. For a
+   Leave out `--prs` if the GitHub CLI is not available. Every line it prints is a lead. A Git
+   lead that you confirm is a finding by itself; it does not need a prompt that agrees. For a
    check script that CI does not call, run the check only if it is quick; if not, report it as
    not verified. Inspect the commits or files behind a lead before you report it. Use Git for three things: to prove or
    disprove a prompt pattern with numbers, to find toil that no prompt shows (a check that nothing
@@ -84,14 +93,18 @@ a `scripts/` folder of its own.
 
 5. Read every source of rules that your agent loads (project and user instruction files, saved
    memory, the available skills) and the project's scripts, so that you do not propose something
-   that exists. If a rule exists and did not hold, say that; the fix is then a gate or a
-   script, not the same rule again.
+   that exists. If a rule exists and did not hold, say that; the fix is then a gate, a
+   script or a change to the skill that has the rule, not the same rule again. Do not put such a
+   pattern on a watch list. Write the proposal and let the user decide.
 
 6. For each pattern that passes the evidence rules, write one proposal:
    - `id`: `<YYYY-MM>-<short-kebab-name>`;
-   - `type`: the smallest that works, in this order: `no-action`, `habit`, `rule`, `script`,
-     `gate`, `skill`;
-   - the evidence: counts, two or more dated quotes, commit or pull request numbers;
+   - `type`: the one that fits (see the evidence rules): `no-action`, `habit`, `rule`, `script`,
+     `gate` or `skill`. A change to an existing skill has the type `skill`;
+   - `source`: `prompts`, `agent actions` or `git`, so the user sees which findings had no
+     complaint behind them;
+   - the evidence: counts, and dated quotes for a prompt finding, or commands, commits and pull
+     request numbers for the other sources;
    - what to build, in two or three lines, with a small example of its output;
    - `baseline`: the measured number now (for example "11 prompts in 9 sessions");
    - `keep_if`: one measure that next month's prompts or commits can show.
@@ -110,7 +123,7 @@ a `scripts/` folder of its own.
    also.
 2. Add each proposal to `~/.local/share/agent-upskill/ledger.json` with `status: "proposed"`. The file is
    a JSON list. Each item has: `id`, `agent`, `project`, `title`, `type`, `evidence` (one line),
-   `baseline`, `keep_if`, `report` (the report path and `#<id>`), `status`, `updated` (date).
+   `source`, `baseline`, `keep_if`, `report` (the report path and `#<id>`), `status`, `updated` (date).
    Create the file if it does not exist. Do not change items of a different agent or project.
 3. Give the user the report path and a short list of the proposals. Ask which to approve, drop or
    keep for later. Record each answer in the ledger (`approved`, `dropped`, `later`). Then stop.

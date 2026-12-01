@@ -24,6 +24,21 @@ A gate blocks a known error. Use it when a rule exists and did not hold.
 - A hook that belongs to one agent is not portable. Prefer CI or a Git hook. If only an agent hook
   works, say that it covers one agent only.
 
+### A check that fails on old errors
+
+A check that was never in CI usually fails on the first run, on errors that are months old. Do not
+weaken the check and do not wait until all are corrected. Turn it on in three steps:
+
+1. **Record the old errors as a baseline.** Use the tool's own way if it has one (ESLint:
+   `eslint --suppress-all` writes `eslint-suppressions.json`; other tools have a baseline file or
+   a count limit). CI then fails on each new error and ignores the recorded ones.
+2. **Prove the gate.** Add one new error, see the check fail, remove it.
+3. **Correct the old errors in a separate change**, then delete the baseline (ESLint:
+   `eslint --prune-suppressions`). The baseline is a debt list, so name its size in the report.
+
+Step 1 is in the same change as the gate. Step 3 has no behavior change, except where a rule asks
+for one; name each such case for the user.
+
 ## Rule
 
 - One rule, one or two lines, in the project's instruction file, in the section where it belongs.

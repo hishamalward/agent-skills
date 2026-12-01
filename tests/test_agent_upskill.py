@@ -1,11 +1,11 @@
-"""Self-check for the upskill scripts. Run: python3 tests/test_upskill.py"""
+"""Self-check for the agent-upskill scripts. Run: python3 tests/test_upskill.py"""
 import json
 import os
 import subprocess
 import sys
 import tempfile
 
-SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "skills", "upskill", "scripts")
+SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "skills", "agent-upskill", "scripts")
 
 
 def run(script, args, cwd, home):

@@ -1,0 +1,260 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>PAGE NAME</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Page kit of the review-page skill. Change the color tokens to the colors of the subject if it has its own; keep the parts. */
+:root{
+  --bg:#edf1f0; --surface:#ffffff; --sunk:#e3e9e7; --ink:#13201e; --muted:#586966; --line:#d3dbd9;
+  --band:#0f2b28; --band-fg:#f0f6f4; --band-muted:#9dbab5; --glow:#7be0c9;
+  --term:#0e1716; --term-fg:#dbe7e4; --term-dim:#7f9692;
+  --script:#2152c4; --gate:#b3271f; --rule:#8f5a00; --skill:#7238b8; --habit:#0a7550; --none:#586966; --ok:#0a7550;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1312; --surface:#151f1d; --sunk:#1c2927; --ink:#e6eeec; --muted:#98aaa6; --line:#293735;
+  --band:#06100f; --band-fg:#f0f6f4; --band-muted:#8faaa5; --glow:#7be0c9;
+  --term:#060b0a; --term-fg:#dbe7e4; --term-dim:#7f9692;
+  --script:#8fb0ff; --gate:#ff9a90; --rule:#eebf5e; --skill:#c8a4ff; --habit:#6edab0; --none:#98aaa6; --ok:#6edab0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1312; --surface:#151f1d; --sunk:#1c2927; --ink:#e6eeec; --muted:#98aaa6; --line:#293735;
+  --band:#06100f; --band-fg:#f0f6f4; --band-muted:#8faaa5; --glow:#7be0c9;
+  --term:#060b0a; --term-fg:#dbe7e4; --term-dim:#7f9692;
+  --script:#8fb0ff; --gate:#ff9a90; --rule:#eebf5e; --skill:#c8a4ff; --habit:#6edab0; --none:#98aaa6; --ok:#6edab0; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+p,h1,h2,h3,ul,ol,pre,blockquote,table{margin:0}
+code{font:.9em var(--mono);background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.in{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.label{font:600 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:13px}
+
+/* hero: the result on the left; on the right one square for each prompt and one for each commit.
+   The hero is dark in the two themes, so the series colors c1 to c6 have one value. */
+.hero{--cell:color-mix(in srgb,var(--band-fg) 13%,transparent);--c1:#3fcfb8;--c2:#a78bfa;--c3:#f5a742;--c4:#f06a9b;--c5:#6aa8ff;--c6:#b6d94c;
+  background:var(--band);color:var(--band-fg);border-radius:20px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero>div{min-width:0;display:flex;flex-direction:column;gap:16px}
+.hero .label{color:var(--band-muted)}
+.hero h1{font:800 clamp(34px,6vw,64px)/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--glow)}
+.hero .lede{color:var(--band-muted);font-size:16px;max-width:52ch}
+.hero .lede b{color:var(--band-fg);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px}
+.grid i{aspect-ratio:1;border-radius:2px;background:var(--cell)}
+.c1{background:var(--c1)!important}.c2{background:var(--c2)!important}.c3{background:var(--c3)!important}
+.c4{background:var(--c4)!important}.c5{background:var(--c5)!important}.c6{background:var(--c6)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--band-muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--cell)}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 28px}
+.counts div{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--ink);padding-top:12px}
+.counts b{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.counts span{font-size:13px;color:var(--muted)}
+
+main.in{display:flex;flex-direction:column;gap:44px;padding-block:36px 72px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+h2{font:800 25px/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h2+.sub{margin-top:-10px;color:var(--muted);max-width:68ch}
+
+/* type colors */
+[data-type="script"]{--t:var(--script)}[data-type="gate"]{--t:var(--gate)}[data-type="rule"]{--t:var(--rule)}
+[data-type="skill"]{--t:var(--skill)}[data-type="habit"]{--t:var(--habit)}[data-type="no-action"]{--t:var(--none)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--t);border:1.5px solid var(--t);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--t)}
+.status{font:600 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:6px 10px;border-radius:6px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.status[data-s="approved"],.status[data-s="built"],.status[data-s="kept"]{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* decision board */
+.board{background:var(--surface);border-radius:16px;overflow:hidden}
+.board a{display:grid;grid-template-columns:34px minmax(0,1.6fr) 96px minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center;padding:14px 18px;text-decoration:none;border-top:1px solid var(--line)}
+.board a:first-child{border-top:0}
+.board a:hover{background:var(--sunk)}
+.board .n{font:800 22px/1 var(--display);color:var(--t)}
+.board .ti{font-weight:600}
+.board .ti small{display:block;font:400 12px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.board .v{font-size:13.5px;color:var(--muted)} .board .v b{color:var(--ink);font-weight:600}
+@media (max-width:760px){.board a{grid-template-columns:28px minmax(0,1fr) auto}.board .v{grid-column:2/-1}.board .status{grid-column:2/-1;justify-self:start}}
+
+/* bars: one row for each measured pattern, to one scale */
+.bars{background:var(--surface);border-radius:16px;padding:20px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.bars .nm{font-size:14px} .bars .ct{font:13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars .tr{height:14px;border-radius:4px;background:var(--sunk)} .bars .tr i{display:block;height:100%;width:var(--w);border-radius:4px;background:var(--t,var(--muted))}
+@media (max-width:640px){.bars{grid-template-columns:minmax(0,1fr) auto}.bars .tr{grid-column:1/-1;order:3}}
+
+/* proposal sheet */
+.prop{background:var(--surface);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:16px}
+.prop>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.prop .rank{font:800 46px/.9 var(--display);color:var(--t);font-variant-numeric:tabular-nums}
+.prop h3{font:800 21px/1.2 var(--display);text-wrap:balance}
+.prop .pid{font:12px var(--mono);color:var(--muted);background:none;padding:0}
+.prop .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.prop .cols>div{padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prop .get{background:var(--sunk)}
+@media (max-width:760px){.prop .cols{grid-template-columns:minmax(0,1fr)}.prop>header{grid-template-columns:auto minmax(0,1fr)}.prop>header .chip{grid-column:2;justify-self:start}}
+blockquote{border-left:3px solid var(--t,var(--muted));padding:2px 0 2px 12px;font-size:15.5px}
+blockquote small{display:block;font:12px var(--mono);color:var(--muted)}
+.fact{display:flex;flex-wrap:wrap;gap:8px}
+.fact span{background:var(--sunk);border-radius:8px;padding:6px 10px;font-size:13px}
+.fact b{font:600 15px var(--mono);font-variant-numeric:tabular-nums}
+.tag{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tag.v{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.tag.nv{color:var(--rule);background:color-mix(in srgb,var(--rule) 16%,transparent)}
+pre.term{background:var(--term);color:var(--term-fg);border-radius:10px;padding:14px 16px;font:12.5px/1.6 var(--mono);overflow-x:auto;white-space:pre}
+pre.term .p{color:var(--glow)} pre.term .d{color:var(--term-dim)}
+.sheet{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
+.prop>footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:16px 22px;border-top:1px solid var(--line)}
+.keep{display:flex;flex-direction:column;gap:7px;min-width:0}
+.meter{height:10px;border-radius:5px;background:color-mix(in srgb,var(--t) 30%,var(--sunk));position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;width:var(--goal);min-width:4px;border-radius:5px;background:var(--ok)}
+.keep .ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)} .keep .ends b{color:var(--ink)}
+
+/* strip: one cell for each item in a series, marked cells are the exceptions */
+.strip{display:flex;flex-wrap:wrap;gap:3px}
+.strip i{width:13px;height:18px;border-radius:3px;background:var(--line)} .strip i.x{background:var(--gate)}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.note{background:var(--surface);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.tw{overflow-x:auto;background:var(--surface);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left}
+th,td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top} tr:first-child th{border-top:0}
+
+/* page kit parts for a review page */
+.case{background:var(--surface);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.case>header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.case>header h3{font:800 21px/1.2 var(--display);flex:1;min-width:200px}
+.case .bd{padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.cause{font-size:17px;max-width:64ch} .cause b{font-weight:600}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center}
+.ba>.ar{font:800 22px var(--display);color:var(--muted);text-align:center}
+@media (max-width:640px){.ba{grid-template-columns:minmax(0,1fr)}.ba>.ar{transform:rotate(90deg)}}
+.shot{background:#14110f;color:#f3ece2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.shot .cap{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a89c8c}
+.row{display:flex;gap:10px;align-items:center}
+.row .art{width:40px;height:40px;border-radius:6px;background:linear-gradient(135deg,#5b3df0,#e2507a);flex:none}
+.row b{display:block;font-weight:600} .row small{color:#a89c8c}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{font:600 11.5px var(--mono);padding:4px 9px;border-radius:99px;background:#2a2420}
+.pills .bad{background:#5a1f1c;color:#ffb3aa;text-decoration:line-through} .pills .good{background:#1d4a3c;color:#9af0cf}
+.toast{background:#2a2420;border-radius:10px;padding:10px 12px;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow>div{flex:1;min-width:130px;background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--line)}
+.flow>div b{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.flow .ok{border-color:var(--ok)} .flow .ok b{color:var(--ok)} .flow .no{border-color:var(--gate)} .flow .no b{color:var(--gate)}
+.msg{background:var(--sunk);border-radius:14px 14px 14px 4px;padding:14px 16px;font-size:14.5px;display:flex;flex-direction:column;gap:8px;max-width:60ch}
+.msg button{align-self:flex-start;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.opt{background:var(--sunk);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.opt.rec{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
+.opt h4{margin:0;font:800 17px/1.2 var(--display)} .opt .k{font:800 26px/1 var(--display);color:var(--muted)} .opt.rec .k{color:var(--ok)}
+.opt dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px} .opt dt{color:var(--muted)} .opt dd{margin:0}
+.dec{background:var(--surface);border-radius:16px;overflow:hidden}
+.dec>div{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1fr);gap:6px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)} .dec>div:first-child{border-top:0}
+.dec .n{font:800 22px/1 var(--display);color:var(--script)} .dec b{font-weight:600} .dec small{display:block;color:var(--muted);font-size:13px}
+.dec .ch{display:flex;flex-wrap:wrap;gap:6px} .dec .ch span{font:600 11.5px var(--mono);padding:5px 10px;border-radius:99px;border:1.5px solid var(--line)} .dec .ch .r{border-color:var(--ok);color:var(--ok)}
+@media (max-width:640px){.dec>div{grid-template-columns:28px minmax(0,1fr)}.dec .ch{grid-column:2}}
+td.was{color:var(--gate);text-decoration:line-through} td.now{color:var(--ok);font-weight:600}
+.ex{background:color-mix(in srgb,var(--rule) 14%,var(--surface));border-radius:12px;padding:12px 16px;font-size:14px}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.set figure{margin:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.set img,.set .ph{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--sunk)}
+.dia{background:var(--surface);border-radius:16px;padding:16px;overflow-x:auto}
+.dia svg{display:block;max-width:100%;height:auto;font:13px var(--body)}
+.dia .b{fill:var(--sunk);stroke:var(--line)} .dia .hl{fill:color-mix(in srgb,var(--ok) 16%,var(--surface));stroke:var(--ok)} .dia text{fill:var(--ink)} .dia .a{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+</style>
+
+<!-- PAGE KIT. Copy this file. Keep everything above this line. Replace the sample content below with real content.
+     Use a part only where it explains better than text, and delete the parts that you do not use, and these comments.
+     Order: the claim, the counts, the subject (one section for each finding or item), the options, the decisions, what is open. -->
+<main class="in">
+
+<!-- OPENING: one claim, the main word in <em>, with one strong picture beside it. The form is free: choose the picture
+     that shows this subject best. Examples: the real screen, a before and after, a chart of the main number, a diagram,
+     or a square grid of all the items (data-cells is "class:count" pairs, c1 to c6 for a series, x for the rest).
+     The sample below uses the square grid; replace it when a different picture is better. -->
+<div class="hero">
+  <div>
+    <span class="label">Subject · what this page is · state at DATE</span>
+    <h1>The result in <em>one claim.</em></h1>
+    <p class="lede">What the picture shows. <b>The one fact that the reader must keep.</b></p>
+    <div class="legend"><span><i class="c1"></i>Series name, 30</span><span><i></i>The rest, 60</span></div>
+  </div>
+  <div><span class="label">90 items</span><div class="grid" data-cells="c1:30,x:60" role="img" aria-label="90 items, 30 in the series"></div></div>
+</div>
+
+<!-- COUNTS: three to five measured numbers. -->
+<div class="counts"><div><b>00</b><span>what was counted</span></div><div><b>00</b><span>what was counted</span></div><div><b>0</b><span>decisions for the reader</span></div></div>
+
+<!-- CASE: one finding or item. The cause in one sentence, then the picture. -->
+<section><h2>The finding, in the reader's words</h2>
+<article class="case">
+  <header><h3>What it is</h3><span class="status" data-s="built">state</span></header>
+  <div class="bd">
+    <p class="cause"><b>Cause:</b> one sentence. <span class="tag v">verified</span> <span class="tag nv">not verified</span></p>
+
+    <!-- BEFORE AND AFTER: a change to a screen, a card, a text or an output. Use the real render or a screenshot (img).
+         If you can only draw it, write "sketch" in the caption. -->
+    <div class="ba">
+      <div class="shot"><span class="cap">Before</span><div class="toast">The text or the screen now.</div></div>
+      <span class="ar">→</span>
+      <div class="shot"><span class="cap">After</span><div class="toast">The text or the screen after the change.</div></div>
+    </div>
+
+    <!-- FLOW: a process or a chain of causes. Class ok or no marks the step that works or fails. -->
+    <div class="flow"><div><b>1 · Input</b>What comes in</div><div class="ok"><b>2 · Works</b>What goes right</div><div class="no"><b>3 · Fails</b>Where it goes wrong</div></div>
+
+    <!-- MESSAGE: a text that the reader will copy or send. -->
+    <div class="msg"><span id="m1">The text to send.</span><button data-copy="m1">Copy</button></div>
+  </div>
+</article></section>
+
+<!-- CHART: numbers across categories, to one scale. Set --w to value / largest value. -->
+<section><h2>What the numbers say, as a sentence</h2>
+<div class="bars">
+  <span class="nm">Category</span><span class="tr" data-type="script"><i style="--w:100%"></i></span><span class="ct">00 units</span>
+  <span class="nm">Second category</span><span class="tr" data-type="no-action"><i style="--w:40%"></i></span><span class="ct">00 units</span>
+</div></section>
+
+<!-- DIAGRAM: structure or relations (data, services, screens). Inline SVG, colors from the classes b, hl, a. -->
+<section><h2>How the parts connect</h2>
+<div class="dia"><svg viewBox="0 0 560 90" role="img" aria-label="Part A sends to part B, part B sends to part C">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <rect class="b" x="10" y="20" width="140" height="50" rx="8"/><text x="80" y="50" text-anchor="middle">Part A</text>
+  <path class="a" d="M150 45H205"/><rect class="hl" x="210" y="20" width="140" height="50" rx="8"/><text x="280" y="50" text-anchor="middle">Part B, changed</text>
+  <path class="a" d="M350 45H405"/><rect class="b" x="410" y="20" width="140" height="50" rx="8"/><text x="480" y="50" text-anchor="middle">Part C</text>
+</svg></div></section>
+
+<!-- FULL SET: each card or screen of a set, not a sample. Real images; a caption for each. -->
+<section><h2>The full set</h2>
+<div class="set"><figure><div class="ph"></div>1 · Name</figure><figure><div class="ph"></div>2 · Name</figure><figure><div class="ph"></div>3 · Name</figure></div></section>
+
+<!-- OPTIONS: side by side, the same rows for each, the recommended one with class rec. A table (div.tw) is also good here. -->
+<section><h2>The options</h2>
+<div class="opts">
+  <div class="opt rec"><span class="k">A</span><h4>Name of the option</h4><dl><dt>Result</dt><dd>For the user</dd><dt>Effort</dt><dd>Small</dd><dt>Cost</dt><dd>Amount</dd></dl><span class="tag v">recommended</span></div>
+  <div class="opt"><span class="k">B</span><h4>Name of the option</h4><dl><dt>Result</dt><dd>For the user</dd><dt>Effort</dt><dd>Medium</dd><dt>Cost</dt><dd>Amount</dd></dl></div>
+</div></section>
+
+<!-- DECISIONS: each open point has a number, one line of context and its choices. Class r marks the recommendation. -->
+<section><h2>Your decisions</h2>
+<div class="dec">
+  <div><span class="n">1</span><div><b>The question</b><small>One line of context.</small></div><div class="ch"><span class="r">choice</span><span>other choice</span></div></div>
+</div></section>
+
+<section><h2>Open and not checked</h2>
+<div class="two">
+<div class="note"><span class="label">Open</span><ul><li>What is not done.</li></ul></div>
+<div class="note"><span class="label">Not checked</span><ul><li>Each claim that was not verified.</li></ul></div>
+</div></section>
+</main>
+<script>
+document.querySelectorAll('.grid[data-cells]').forEach(function(g){var h='';g.dataset.cells.split(',').forEach(function(p){var a=p.split(':');for(var i=0;i<+a[1];i++)h+='<i class="'+a[0]+'"></i>'});g.innerHTML=h});
+document.querySelectorAll('button[data-copy]').forEach(function(b){b.addEventListener('click',function(){var el=document.getElementById(b.dataset.copy);navigator.clipboard.writeText(el.textContent).then(function(){b.textContent='Copied'}).catch(function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r)})})});
+</script>

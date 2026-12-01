@@ -23,6 +23,19 @@ npx skills update --global        # later, to get changes
 
 Or copy `skills/<name>/` into the skills folder of your agent.
 
+## Optional: force the page check (Claude Code only)
+
+A skill text is an instruction, and an agent can skip it. In Claude Code a hook can run the check
+each time the agent writes a review page. Add this to `~/.claude/settings.json`:
+
+```json
+{ "hooks": { "PostToolUse": [ { "matcher": "Write|Edit", "hooks": [ { "type": "command",
+  "command": "python3 ~/.agents/skills/review-page/scripts/hook_claude_code.py", "timeout": 20 } ] } ] } }
+```
+
+It checks HTML files in a scratchpad, a `doc/` folder or the agent-upskill folder, gives the
+findings to the agent, and never blocks. Other agents do not read this setting.
+
 ## Use agent-upskill
 
 Ask your agent: `agent-upskill`. It writes a report and a small ledger to `~/.local/share/agent-upskill/`,

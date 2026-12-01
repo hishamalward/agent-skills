@@ -19,4 +19,19 @@ for want in ('no <title>', 'no <h1>', 'no visual part in the page', 'section "Fi
 
 good = '<title>T</title><h1>Claim</h1><h2>Findings</h2><p>' + prose + '</p><div class="ba"></div>'
 assert not any('section' in f for f in cp.check(good.replace(prose, ' '.join(['w'] * 60))))
+# the Claude Code hook: silent for other files, findings as context for a review page
+import json, subprocess, sys, tempfile, os
+hook = str(root / 'scripts' / 'hook_claude_code.py')
+def run(path):
+    return subprocess.run([sys.executable, hook], input=json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': path}}),
+                          capture_output=True, text=True).stdout
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/scratchpad'); os.makedirs(d + '/src')
+    for sub in ('scratchpad', 'src'):
+        open(f'{d}/{sub}/p.html', 'w').write(bad)
+    assert run(f'{d}/src/p.html') == ''
+    out = json.loads(run(f'{d}/scratchpad/p.html'))['hookSpecificOutput']
+    assert out['hookEventName'] == 'PostToolUse' and 'no visual part' in out['additionalContext']
+    open(f'{d}/scratchpad/k.html', 'w').write(kit)
+    assert run(f'{d}/scratchpad/k.html') == ''
 print('ok')

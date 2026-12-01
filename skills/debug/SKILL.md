@@ -1,5 +1,5 @@
 ---
-name: debugging
+name: debug
 description: Investigate before you answer. Use for any bug, error, failed job, wrong number, production incident, support message or error-tracker review, and when the user asks why something happened, asks you to investigate, check, verify or find the root cause. The first answer comes from evidence (production data, logs, a reproduction), not from a guess.
 ---
 

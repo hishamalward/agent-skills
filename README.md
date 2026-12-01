@@ -9,7 +9,7 @@ reads that format. No skill here depends on one provider.
 |---|---|
 | [agent-upskill](skills/agent-upskill/SKILL.md) | A monthly improvement cycle. It reads the agent's own session history and the Git history, proposes improvements (a skill, a script, a gate, a rule or a habit), and builds one only after you approve it. |
 | [review-page](skills/review-page/SKILL.md) | One compact, visual HTML page for a plan, a review or findings. It has a page kit (before and after, flow, diagram, chart, options, decisions), a check script and a blind read by a reader with no context. |
-| [debugging](skills/debugging/SKILL.md) | Investigate before you answer: evidence first, each claim labelled verified or not verified, the root cause, the scope, and fixes with their effects. It has a script that finds guesses with no label. |
+| [debug](skills/debug/SKILL.md) | Investigate before you answer: evidence first, each claim labelled verified or not verified, the root cause, the scope, and fixes with their effects. It has a script that finds guesses with no label. |
 
 ## Install
 
@@ -44,5 +44,5 @@ Each agent reads only its own history. Run it one time in each agent that you us
 ## Test
 
 ```bash
-python3 tests/test_agent_upskill.py && python3 tests/test_review_page.py && python3 tests/test_debugging.py
+python3 tests/test_agent_upskill.py && python3 tests/test_review_page.py && python3 tests/test_debug.py
 ```

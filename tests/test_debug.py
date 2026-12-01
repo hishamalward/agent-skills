@@ -1,8 +1,8 @@
-"""Self-check for skills/debugging/scripts/check_claims.py. Run: python3 tests/test_debugging.py"""
+"""Self-check for skills/debug/scripts/check_claims.py. Run: python3 tests/test_debug.py"""
 import importlib.util
 import pathlib
 
-p = pathlib.Path(__file__).resolve().parent.parent / 'skills' / 'debugging' / 'scripts' / 'check_claims.py'
+p = pathlib.Path(__file__).resolve().parent.parent / 'skills' / 'debug' / 'scripts' / 'check_claims.py'
 spec = importlib.util.spec_from_file_location('check_claims', p)
 cc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cc)

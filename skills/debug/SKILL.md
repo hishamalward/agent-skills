@@ -16,7 +16,8 @@ holds this file.
 2. **Read the sources that can prove it, nearest to the event first:** the production data, the
    logs of the service, the error tracker, the product analytics, the code at the revision that is
    deployed, the history of the code, a local reproduction. Use the read access that the project
-   gives; its instruction file names the commands. Do not stop at the first source that fits your
+   gives; its instruction file names the commands. If it names none, look in the project's
+   scripts and its docs for the way to read each source, then ask the user. Do not stop at the first source that fits your
    idea.
 3. **If a source needs a permission that you do not have, ask one time, at the start.** Name the
    source and what it will prove. Continue with the other sources while you wait. Do not give

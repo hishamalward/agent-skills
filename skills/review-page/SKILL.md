@@ -78,7 +78,8 @@ text with no visual is the usual cause of a page that the reader sends back.
 ## Where the page goes
 
 Follow the project's own rule. If it has none: a page for coding work goes in the project's
-folder for such pages; a review, an audit or an answer goes outside the repository. For long work,
+folder for such pages; a review, an audit or an answer goes outside the repository. If no such folder exists, use
+a temporary folder outside the repository and give the user its full path. For long work,
 keep one page for the plan and one for the progress, and keep the two consistent.
 
 ## Honesty

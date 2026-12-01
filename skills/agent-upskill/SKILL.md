@@ -38,7 +38,9 @@ a `scripts/` folder of its own.
    ```
 
    The first command lists each project in the store. Worktrees of this project, also ones that
-   are removed now, are separate entries: add `--project <path>` for each one. Use
+   are removed now, are separate entries: add `--project <path>` for each one. A worktree path
+   usually has the name of the project or its short prefix. If you cannot tell that an entry
+   belongs to this project, leave it out and name it in the report. Use
    `--all-projects` only when the user asks for all their work. If the script reports no
    sessions, stop and say so. If your agent has no reader in the script, say that and continue
    with the Git pass only.

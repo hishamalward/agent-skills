@@ -1,26 +1,70 @@
 ---
 name: debugging
-description: "Use for any bug: find the root cause, record a failing check first, change one thing at a time."
+description: Investigate before you answer. Use for any bug, error, failed job, wrong number, production incident, support message or error-tracker review, and when the user asks why something happened, asks you to investigate, check, verify or find the root cause. The first answer comes from evidence (production data, logs, a reproduction), not from a guess.
 ---
 
-# Debugging
+# Debugging and investigation
 
-## The five rules
+The first answer must be the result of an investigation. A guess that the user must send back
+costs more than the time that the investigation takes. `<skill>` below means the folder that
+holds this file.
 
-1. Root cause before fixes. No fix without knowing why the bug happens.
-2. A bug across components is instrumented at each boundary before anyone guesses.
+## Before you answer
+
+1. **Write the question as a fact to find.** "Is user 172 on the old release or the new one?", not
+   "look at the error".
+2. **Read the sources that can prove it, nearest to the event first:** the production data, the
+   logs of the service, the error tracker, the product analytics, the code at the revision that is
+   deployed, the history of the code, a local reproduction. Use the read access that the project
+   gives; its instruction file names the commands. Do not stop at the first source that fits your
+   idea.
+3. **If a source needs a permission that you do not have, ask one time, at the start.** Name the
+   source and what it will prove. Continue with the other sources while you wait. Do not give
+   guesses in place of the source.
+4. **See the failure.** Reproduce it, or find the exact event in the data. If you cannot, say so.
+5. **Find the root.** Write the cause line: "X causes Y because Z". Then ask "why is that
+   possible?" until you are at the place where the bad state starts. A fix at the place where the
+   symptom shows is a symptom fix: say that, and give the fix at the root also.
+6. **Find the scope.** How many users, rows or requests have it, since when, and which release or
+   change started it. One example is not the scope.
+7. **Measure the numbers.** Run the query or the test. A number that you did not measure is an
+   estimate: label it, and say how to measure it.
+
+## Claims
+
+- Each claim has one label. **Verified**, with its source: the query, the log line, the commit,
+  the test. Or **not verified**, with the test that will prove it.
+- "Might", "probably", "likely" and "should" show that a claim is not verified. Test it, or label
+  it. Do not give it as a finding.
+- If the main cause is not verified, the investigation is not finished. Say what stops you.
+- Do not make silent assumptions. Write each one down, and check those that change the answer.
+
+## Fixes
+
+1. No fix before the cause is known.
+2. A bug across components gets a measurement at each boundary before anyone guesses.
 3. One hypothesis, one change. Verify, then take the next.
 4. Record a failing check before the fix: a test that fails for the stated cause. Run the new
-   check against the old code and watch it fail, or it is decoration (a suite can pass because
-   of the bug).
-5. Three failed fixes mean the design is questioned. Do not try a fourth.
+   check against the old code and see it fail. A suite can pass because of the bug.
+5. Three failed fixes mean that the design is in question. Do not try a fourth.
 
-## What only you can judge
+For each fix that you propose, say:
 
-- Is the stated cause the real cause? Trace the bad data back to where it starts.
-- Was each boundary instrumented?
+- what changes for the user;
+- the effect on cost, speed and delay, measured where you can;
+- what it needs: a migration, a deploy, a new build of an app, a repair of old data;
+- the risk, and how to undo it.
 
-## The cause line
+Each gap or defect that you report gets a fix, or one line that says why it gets none. Before you
+recommend a fix for production, get one independent review: give the reviewer the evidence, not
+your conclusion, and say in the report what the reviewer changed.
 
-Write it down before editing. One sentence: "X causes Y because Z". Example: "The retry loop
-causes duplicate rows because it re-sends before the first insert commits."
+## The report
+
+Order: the answer; the cause line; the evidence; the scope; the fixes with their effects; the
+decisions for the user; what you did not check. Follow the user's rules for how a report looks.
+Then check it, and correct what it lists:
+
+```bash
+python3 <skill>/scripts/check_claims.py <report file>
+```

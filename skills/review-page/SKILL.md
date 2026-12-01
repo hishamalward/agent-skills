@@ -61,7 +61,18 @@ text with no visual is the usual cause of a page that the reader sends back.
 
 4. Look at the page as a picture, at desktop width and at phone width, if you have a tool for it.
    Correct what is cut, crowded or empty.
-5. Give the user the full path or the link, and the open decisions in two or three lines.
+5. **Blind read, before the user sees the page.** You know the subject, so you cannot see which
+   words and which steps a new reader does not have. If you can start a second agent or a new
+   session that has no memory of this work, give it only the page and ask:
+   - What is the result, in one sentence?
+   - What must the reader decide, and what are the choices?
+   - Which words, names or numbers can you not explain from the page alone?
+   - Which parts repeat, contradict or are not necessary?
+
+   Correct the page from its answers: define or remove each word that it could not explain, and
+   repair each point that it got wrong. One round is sufficient. If you cannot start such a
+   reader, say in your reply that the page had no blind read.
+6. Give the user the full path or the link, and the open decisions in two or three lines.
 
 ## Where the page goes
 

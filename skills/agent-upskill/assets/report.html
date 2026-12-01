@@ -4,7 +4,7 @@
 <title>MONTH Upskill Review</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-/* Layout: a monthly ledger. A dark band with the counts, a decision board, then one sheet for each proposal:
+/* Layout: a monthly ledger. A dark hero with one square for each prompt and each commit, the counts, a decision board, then one sheet for each proposal:
    why it repeats on the left, what you would get on the right, the measure along the bottom. */
 :root{
   --bg:#edf1f0; --surface:#ffffff; --sunk:#e3e9e7; --ink:#13201e; --muted:#586966; --line:#d3dbd9;
@@ -35,17 +35,28 @@ a{color:inherit}
 .label{font:600 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .muted{color:var(--muted)} .small{font-size:13px}
 
-/* band */
-.band{background:var(--band);color:var(--band-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:30px}
-.band .in{display:flex;flex-direction:column;gap:18px}
-.band .label{color:var(--glow)}
-.band h1{font:800 clamp(30px,5.4vw,52px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance}
-.band .lede{color:var(--band-muted);font-size:17px;max-width:62ch}
-.band .lede b{color:var(--band-fg);font-weight:600}
-.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 28px;padding-top:6px}
-.counts div{display:flex;flex-direction:column;gap:4px;border-top:1px solid color-mix(in srgb,var(--band-fg) 22%,transparent);padding-top:12px}
-.counts b{font:800 38px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--glow)}
-.counts span{font-size:13px;color:var(--band-muted)}
+/* hero: the result on the left; on the right one square for each prompt and one for each commit.
+   The hero is dark in the two themes, so the series colors c1 to c6 have one value. */
+.hero{--cell:color-mix(in srgb,var(--band-fg) 13%,transparent);--c1:#3fcfb8;--c2:#a78bfa;--c3:#f5a742;--c4:#f06a9b;--c5:#6aa8ff;--c6:#b6d94c;
+  background:var(--band);color:var(--band-fg);border-radius:20px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero>div{min-width:0;display:flex;flex-direction:column;gap:16px}
+.hero .label{color:var(--band-muted)}
+.hero h1{font:800 clamp(34px,6vw,64px)/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--glow)}
+.hero .lede{color:var(--band-muted);font-size:16px;max-width:52ch}
+.hero .lede b{color:var(--band-fg);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px}
+.grid i{aspect-ratio:1;border-radius:2px;background:var(--cell)}
+.c1{background:var(--c1)!important}.c2{background:var(--c2)!important}.c3{background:var(--c3)!important}
+.c4{background:var(--c4)!important}.c5{background:var(--c5)!important}.c6{background:var(--c6)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--band-muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--cell)}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 28px}
+.counts div{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--ink);padding-top:12px}
+.counts b{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.counts span{font-size:13px;color:var(--muted)}
 
 main.in{display:flex;flex-direction:column;gap:44px;padding-block:36px 72px}
 section{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -122,18 +133,34 @@ th,td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top} tr:
      Type names for data-type: script, gate, rule, skill, habit, no-action. They set the color.
      Status names for data-s: proposed, approved, dropped, later, built, kept. -->
 
-<!-- BAND: the period, the result in one or two sentences, three to five measured counts. -->
-<div class="band"><div class="in">
-  <span class="label">agent-upskill · find and approve · agent AGENT · PROJECT</span>
-  <h1>How we worked, START to END</h1>
-  <p class="lede"><b>The result in one sentence.</b> The state of the proposals, and that nothing changed.</p>
-  <div class="counts">
-    <div><b>000</b><span>prompts that the user typed, in 00 sessions</span></div>
-    <div><b>00</b><span>commits in the window</span></div>
-    <div><b>0</b><span>proposals for a decision</span></div>
-  </div>
-</div></div>
+<!-- HERO: the result as one short headline, with the main word in <em>. On the right, one square for each prompt and
+     one for each commit. data-cells is "class:count" pairs: c1 to c6 for a series, x for the rest. The counts must add
+     up to the total, and each one is a measured count. Prompt series are the patterns that repeated; commit series are the
+     commit types from the Git pass. Give each series a legend entry with its count. The script at the end draws the squares. -->
 <main class="in">
+<div class="hero">
+  <div>
+    <span class="label">agent-upskill · AGENT · PROJECT · START to END</span>
+    <h1>1 in 0 of your prompts <em>repeat.</em></h1>
+    <p class="lede">Each square is one prompt that you typed. The colored squares ask for something that <b>a skill, a script or a rule can do without the prompt.</b></p>
+    <div class="legend"><span><i class="c1"></i>Pattern name, 00</span><span><i class="c2"></i>Second pattern, 00</span><span><i></i>All other prompts, 000</span></div>
+  </div>
+  <div>
+    <span class="label">000 prompts</span>
+    <div class="grid" data-cells="c1:20,c2:12,x:200" role="img" aria-label="000 prompts: 00 pattern name, 00 second pattern, 000 other"></div>
+    <span class="label">00 commits</span>
+    <div class="grid" data-cells="c4:14,c5:9,x:20" role="img" aria-label="00 commits: 00 fix, 00 docs, 00 other"></div>
+    <div class="legend"><span><i class="c4"></i>fix, 00</span><span><i class="c5"></i>docs, 00</span><span><i></i>other types, 00</span></div>
+  </div>
+</div>
+
+<!-- COUNTS: three to five measured counts. -->
+<div class="counts">
+  <div><b>00</b><span>sessions read, START to END</span></div>
+  <div><b>000</b><span>prompts that the user typed</span></div>
+  <div><b>00</b><span>commits in the window</span></div>
+  <div><b>0</b><span>proposals for a decision</span></div>
+</div>
 
 <!-- BOARD: one row for each proposal. It links to the proposal sheet with the same id. -->
 <section><h2>Your decisions</h2><p class="sub">Mark each one: approve, drop or later.</p>
@@ -185,3 +212,6 @@ the output that answers the question <span class="d">(a detail)</span></pre>
 <div class="note"><span class="label">Not checked</span><ul><li>Each claim that was not verified.</li></ul></div>
 </div></section>
 </main>
+<script>
+document.querySelectorAll('.grid[data-cells]').forEach(function(g){var h='';g.dataset.cells.split(',').forEach(function(p){var a=p.split(':');for(var i=0;i<+a[1];i++)h+='<i class="'+a[0]+'"></i>'});g.innerHTML=h});
+</script>

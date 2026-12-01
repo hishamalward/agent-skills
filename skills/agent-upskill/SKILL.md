@@ -93,8 +93,9 @@ a `scripts/` folder of its own.
 
 5. Read every source of rules that your agent loads (project and user instruction files, saved
    memory, the available skills) and the project's scripts, so that you do not propose something
-   that exists. If a rule exists and did not hold, say that; the fix is then a gate, a
-   script or a change to the skill that has the rule, not the same rule again. Do not put such a
+   that exists. If a rule exists and did not hold, say that, and measure why before you propose a
+   fix (evidence rule 7); the fix is then a gate, a script or a change to the skill that has the
+   rule, not the same rule again. Do not put such a
    pattern on a watch list. Write the proposal and let the user decide.
 
 6. For each pattern that passes the evidence rules, write one proposal:
@@ -112,15 +113,20 @@ a `scripts/` folder of its own.
 ## Stage 2: Approve
 
 1. Write the report to `~/.local/share/agent-upskill/<YYYY-MM>-<agent>-<project>.html` as one
-   self-contained page. `<project>` is the name of the repository's root folder. Start from
-   [assets/report.html](assets/report.html): copy it, keep its style block unchanged, and replace
-   the sample content. The comments in that file say what each part is for. Each proposal sheet
-   has its `id` as the anchor and shows what the user would get (a mockup of the output, marked
-   as a mockup). Order: the counts, the decision board, what repeated, the proposals (most
-   valuable first), what is already fixed, then the limits and what you did not check. Copy `stats.json` next to it as `<YYYY-MM>-<agent>-<project>-stats.json`; it has no
-   prompt text, and stage 4 uses it. This file location is fixed. If the user's conventions say
-   how to present a report (a style, a link, a published page), follow them for the presentation
-   also.
+   self-contained page. `<project>` is the name of the repository's root folder. This skill makes
+   its own report: do not use a different skill to write or to design the page. Start from
+   [assets/report.html](assets/report.html): copy it, keep its style block and the script at its
+   end unchanged, and replace the sample content. The comments in that file say what each part is
+   for. The hero shows one square for each prompt, colored by the pattern that repeated, and one
+   square for each commit, colored by commit type (section 1 of the Git pass, for the same dates
+   as the prompts). Its headline is the share of the prompts that repeat, from the measured
+   counts. Each proposal sheet has its `id` as the anchor and shows what the user would get (a
+   mockup of the output, marked as a mockup). Order: the hero, the counts, the decision board,
+   what repeated, the proposals (most valuable first), what is already fixed, then the limits and
+   what you did not check. Copy `stats.json` next to it as
+   `<YYYY-MM>-<agent>-<project>-stats.json`; it has no prompt text, and stage 4 uses it. This file
+   location is fixed. If the user's conventions say where to show a report (a link, a published
+   page), follow them also.
 2. Add each proposal to `~/.local/share/agent-upskill/ledger.json` with `status: "proposed"`. The file is
    a JSON list. Each item has: `id`, `agent`, `project`, `title`, `type`, `evidence` (one line),
    `source`, `baseline`, `keep_if`, `report` (the report path and `#<id>`), `status`, `updated` (date).

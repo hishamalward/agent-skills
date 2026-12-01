@@ -32,7 +32,7 @@ def check(raw):
         if LABEL.search(b):  # the label covers its block
             continue
         for s in re.split(r"(?<=[.!?])\s+", b):
-            m = HEDGE.search(s)
+            m = HEDGE.search(re.sub(r'"[^"]*"', " ", s))  # quoted words are not the writer's claim
             if m:
                 out.append(f'guess with no label ("{m.group(0)}"): {s[:140]}')
     joined = " ".join(text)

@@ -18,4 +18,5 @@ good = ('<p>Verified: user 172 is on release 41 (query on the sessions table).</
         '<blockquote>"it might be the cache"</blockquote><p>Not checked: Android.</p>')
 assert cc.check(good) == [], cc.check(good)
 assert cc.check('The cause may be the cache.\nVerified elsewhere.\nNot checked: none.')[0].startswith('guess')
+assert not any('guess' in f for f in cc.check('The user said "it might work".\nVerified. Not checked: x.'))
 print('ok')

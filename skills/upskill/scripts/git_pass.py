@@ -43,6 +43,12 @@ def load(days):
     return sorted(commits, key=lambda c: c["d"])
 
 
+def late_by(done, merged):
+    """Seconds between a merge and the end of a check; a few seconds is noise."""
+    f = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return (f(done) - f(merged)).total_seconds()
+
+
 def section(title):
     print(f"\n== {title}")
 
@@ -62,8 +68,9 @@ def main():
     R = [c for c in C if c["d"] >= edge]
     print(f"{len(C)} commits in {a.days} days; {len(R)} in the last {a.recent} days")
     by_month = collections.Counter(c["d"].strftime("%Y-%m") for c in C)
+    print(f"window starts {C[0]['d'].date()}, so the first and last months are partial")
     print("commits by month:", dict(sorted(by_month.items())),
-          "(a month with far more commits than the others often means branches were not squashed)")
+          "(many more commits for each day in one month often means branches were not squashed then)")
 
     section(f"1 Commit types, last {a.recent} days")
     print(dict(collections.Counter(kind(c["s"]) for c in R).most_common()))
@@ -133,10 +140,10 @@ def main():
                 tool = cmd.split()[0] if cmd.split() else name
                 if f"run {name}" not in ci and f"npm {name}" not in ci and tool not in ci:
                     print(f"  {pkg}: \"{name}\" ({cmd[:50]}) is not mentioned")
-    print("Confirm each one by a read of the CI files. Run the check to see if it passes.")
+    print("Confirm each one by a read of the CI files. It is a lead until you do.")
 
     if a.prs:
-        section(f"Extra: pull requests merged before their checks ended, last {a.recent} days")
+        section(f"Extra: pull requests merged more than 60 s before a check ended, last {a.recent} days")
         for c in R:
             m = re.search(r"\(#(\d+)\)\s*$", c["s"])
             if not m:
@@ -148,7 +155,7 @@ def main():
             except ValueError:
                 continue
             late = [k for k in pr.get("statusCheckRollup") or []
-                    if k.get("completedAt") and pr.get("mergedAt") and k["completedAt"] > pr["mergedAt"]]
+                    if k.get("completedAt") and pr.get("mergedAt") and late_by(k["completedAt"], pr["mergedAt"]) > 60]
             if late:
                 print(f"  #{m.group(1)} merged {pr['mergedAt']}; ended later: "
                       + ", ".join(f"{k.get('name')} {k['completedAt']}" for k in late))

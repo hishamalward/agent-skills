@@ -48,12 +48,23 @@ def add_prompt(state, sess, ts, text):
     if "[Request interrupted" in text[:60]:
         sess["interrupts"] += 1
         return
-    if text.startswith("<command-name>"):
+    if text.startswith(("<command-name>", "<command-message>")):
         name = re.search(r"<command-name>(.*?)</command-name>", text)
         state["slash_commands"][name.group(1) if name else "?"] += 1
         return
-    sess["prompts"] += 1
-    state["prompts"].append((ts or "", sess["id"], SECRET.sub("<redacted>", text)[:state["width"]]))
+    if not re.sub(r"\[Image #\d+\]", "", text).strip():
+        state["not_counted"]["image only"] += 1
+        return
+    tag = ""
+    if re.match(r"[\"'\s]*<pasted_content", text):
+        # A paste with no words of the user's own is evidence to read, not a prompt to count.
+        state["not_counted"]["pasted text only"] += 1
+        tag = "[pasted] "
+    else:
+        sess["prompts"] += 1
+    if len(text) > state["width"]:
+        state["not_counted"]["cut at --width (still counted)"] += 1
+    state["prompts"].append((ts or "", sess["id"], tag + SECRET.sub("<redacted>", text)[:state["width"]]))
 
 
 def read_claude(path, state):
@@ -125,10 +136,34 @@ def main():
     ap.add_argument("--project", action="append",
                     help="project root (repeatable; default: the Git root of the current folder)")
     ap.add_argument("--all-projects", action="store_true")
+    ap.add_argument("--list-projects", action="store_true",
+                    help="print each project in the store with its session count, then stop")
     ap.add_argument("--days", type=int, default=35)
     ap.add_argument("--width", type=int, default=600, help="characters kept for each prompt")
-    ap.add_argument("--out", required=True, help="output folder, outside every repository")
+    ap.add_argument("--out", help="output folder, outside every repository")
     a = ap.parse_args()
+    home = os.path.expanduser("~")
+    cutoff = time.time() - a.days * 86400
+    if a.list_projects:
+        seen = collections.Counter()
+        if a.agent == "claude":
+            for f in glob.glob(os.path.join(home, ".claude", "projects", "*", "*.jsonl")):
+                if os.path.getmtime(f) >= cutoff:
+                    seen[os.path.basename(os.path.dirname(f))] += 1
+        else:
+            for f in glob.glob(os.path.join(home, ".codex", "sessions", "**", "*.jsonl"), recursive=True):
+                if os.path.getmtime(f) >= cutoff:
+                    with open(f, errors="ignore") as fh:
+                        first = fh.readline()
+                    try:
+                        seen[json.loads(first).get("payload", {}).get("cwd") or "?"] += 1
+                    except ValueError:
+                        seen["?"] += 1
+        for name, n in seen.most_common():
+            print(f"{n:4d} {name}")
+        return
+    if not a.out:
+        ap.error("--out is required")
 
     if a.all_projects:
         projects = None
@@ -136,11 +171,10 @@ def main():
         roots = a.project or [subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                                              text=True).stdout.strip() or os.getcwd()]
         projects = [os.path.realpath(os.path.expanduser(r)) for r in roots]
-    cutoff = time.time() - a.days * 86400
     state = {"prompts": [], "tools": collections.Counter(), "commands": collections.Counter(),
-             "skills": collections.Counter(), "slash_commands": collections.Counter(), "width": a.width}
+             "skills": collections.Counter(), "slash_commands": collections.Counter(),
+             "not_counted": collections.Counter(), "width": a.width}
     sessions = []
-    home = os.path.expanduser("~")
     if a.agent == "claude":
         base = os.path.join(home, ".claude", "projects")
         dirs = glob.glob(os.path.join(base, "*")) if projects is None else [
@@ -160,10 +194,12 @@ def main():
     state["prompts"].sort()
     with open(os.path.join(a.out, "prompts.txt"), "w") as f:
         for ts, sid, text in state["prompts"]:
-            f.write(f"{sid} {ts[:16]} | {text}\n")
+            f.write(f"{sid} {ts[:16]}Z | {text}\n")
     stats = {
         "agent": a.agent, "projects": projects or "all", "days": a.days,
-        "sessions": len(sessions), "prompts": len(state["prompts"]),
+        "sessions": len(sessions), "prompts": sum(s["prompts"] for s in sessions),
+        "lines_in_prompts_txt": len(state["prompts"]), "notes": dict(state["not_counted"]),
+        "timestamps": "UTC",
         "compactions": sum(s["compactions"] for s in sessions),
         "interrupts": sum(s["interrupts"] for s in sessions),
         "first": min((s["first"] for s in sessions if s["first"]), default=None),
@@ -175,7 +211,8 @@ def main():
     with open(os.path.join(a.out, "stats.json"), "w") as f:
         json.dump(stats, f, indent=1)
     print(f"{a.agent}: {stats['sessions']} sessions, {stats['prompts']} prompts, "
-          f"{stats['compactions']} compactions, {stats['first']} to {stats['last']}")
+          f"{stats['compactions']} compactions, {stats['first']} to {stats['last']} (UTC)")
+    print("notes:", stats["notes"] or "none")
     print(f"wrote {a.out}/prompts.txt and stats.json")
     if not sessions:
         print("No sessions found. Check --agent, --project and --days before you report anything.")

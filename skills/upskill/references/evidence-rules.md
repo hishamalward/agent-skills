@@ -36,7 +36,7 @@ Use the smallest result that removes the repeat. Go down this list and stop at t
 | `habit` | A change in how the user or the agent works is sufficient, with nothing to build. |
 | `rule` | One stable fact or instruction is missing from the instruction file. |
 | `script` | Files or a service can give the answer with no judgment. |
-| `gate` | A rule exists and did not hold; a hook or a CI check can block the error. |
+| `gate` | A rule exists and did not hold, and a place exists that can block the error (CI, a Git hook, the host's merge settings). If no such place exists, use a `script` that does the step correctly and say why a gate was not possible. |
 | `skill` | A procedure with several steps that needs judgment and repeats across sessions. |
 
 If most proposals in a report are skills, check the list again: a skill is the most expensive type
